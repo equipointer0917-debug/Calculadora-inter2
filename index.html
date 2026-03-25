@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inter CM — Calculadora COD</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══ LOGIN SCREEN ═══════════════════════ -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div class="login-mark">IC</div>
+      <div>
+        <div class="login-title">Inter CM</div>
+        <div style="font-size:12px;color:var(--txt3);letter-spacing:.5px;">Calculadora COD · Colombia</div>
+      </div>
+    </div>
+
+    <div style="font-size:14px;font-weight:600;color:var(--txt2);margin-bottom:12px;">Selecciona tu tienda</div>
+    <div class="stores-grid" id="storesList"></div>
+
+    <div class="login-form" id="loginForm">
+      <div class="form-title" id="loginFormTitle">Acceder</div>
+      <div class="form-field">
+        <div class="form-label">Contraseña</div>
+        <input class="form-input" type="password" id="loginPwd" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="login-error" id="loginError">Contraseña incorrecta. Intenta de nuevo.</div>
+      <button class="btn-login" onclick="doLogin()">Entrar →</button>
+    </div>
+
+    <div class="manage-link">
+      <button class="manage-btn" onclick="toggleManage()">⚙ Administrar tiendas</button>
+    </div>
+
+    <div class="mgmt-panel" id="mgmtPanel">
+      <div class="mgmt-title">Tiendas registradas</div>
+      <div id="mgmtList"></div>
+      <div class="divider"></div>
+      <div class="mgmt-title">Agregar nueva tienda</div>
+      <div class="mgmt-new">
+        <div class="mgmt-row">
+          <div class="form-field">
+            <div class="form-label" style="font-size:12px;">Nombre de la tienda</div>
+            <input class="form-input" type="text" id="newStoreName" placeholder="Ej: Tienda Norte" style="font-size:13px;padding:9px 12px;">
+          </div>
+          <div class="form-field">
+            <div class="form-label" style="font-size:12px;">Color</div>
+            <select id="newStoreColor" style="background:var(--srf2);border:1.5px solid var(--line);border-radius:10px;color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;padding:9px 12px;outline:none;cursor:pointer;width:100%;">
+              <option value="#F97316">🟠 Naranja</option>
+              <option value="#6366F1">🔵 Índigo</option>
+              <option value="#10B981">🟢 Verde</option>
+              <option value="#F43F5E">🔴 Rojo</option>
+              <option value="#F59E0B">🟡 Ámbar</option>
+              <option value="#8B5CF6">🟣 Morado</option>
+            </select>
+          </div>
+        </div>
+        <div class="mgmt-row">
+          <div class="form-field">
+            <div class="form-label" style="font-size:12px;">Contraseña</div>
+            <input class="form-input" type="password" id="newStorePwd" placeholder="••••••••" style="font-size:13px;padding:9px 12px;">
+          </div>
+          <div class="form-field">
+            <div class="form-label" style="font-size:12px;">Confirmar contraseña</div>
+            <input class="form-input" type="password" id="newStorePwd2" placeholder="••••••••" style="font-size:13px;padding:9px 12px;">
+          </div>
+        </div>
+        <div class="login-error" id="mgmtError" style="display:none;"></div>
+        <button class="btn-login" onclick="addStore()" style="padding:10px;">Crear tienda</button>
+      </div>
+    </div>
+
+    <div class="login-footer" style="margin-top:20px;">Inter CM · Calculadora COD © 2025</div>
+  </div>
+</div>
+
+<!-- ═══ APP SCREEN ════════════════════════ -->
+<div id="appScreen">
+  <!-- Mobile top bar -->
+  <div class="mobile-bar">
+    <div class="mobile-bar-left">
+      <button class="mobile-hamburger" onclick="toggleSidebar()">☰</button>
+      <div class="mobile-store-name" id="mobileStoreName"></div>
+    </div>
+    <div class="mobile-bar-right">
+      <button class="float-btn" style="position:static;box-shadow:none;padding:6px 12px;font-size:12px;" onclick="toggleTheme()" id="themeBtnMobile">🌙</button>
+    </div>
+  </div>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">IC</div>
+        <div class="brand-text">
+          <div class="brand-name">Inter CM</div>
+          <div class="brand-sub">Calculadora COD</div>
+        </div>
+      </div>
+
+      <div class="store-badge" id="storeBadge">
+        <div class="sb-avatar" id="sbAvatar"></div>
+        <div class="sb-info">
+          <div class="sb-store" id="sbStoreName"></div>
+          <div class="sb-role">Perfil activo</div>
+        </div>
+        <button class="sb-logout" onclick="logout()" title="Cerrar sesión">⎋</button>
+      </div>
+
+      <div class="prod-switcher">
+        <div class="prod-select-wrap">
+          <select class="prod-select" id="prodSelect" onchange="switchProd(this.value)"></select>
+        </div>
+        <div class="prod-meta">
+          <span id="prodDate">—</span>
+          <span class="prod-health" id="prodHealthLabel">—</span>
+        </div>
+        <div class="prod-actions">
+          <button class="btn-action" onclick="openModal()">+ Nuevo</button>
+          <button class="btn-action" onclick="dupProd()">⧉ Copiar</button>
+          <button class="btn-action danger" onclick="deleteProd()">🗑</button>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-item active" onclick="goTo('sec-inputs',this)"><span class="dot"></span> Costos y parámetros</div>
+        <div class="nav-item" onclick="goTo('sec-bundles',this)"><span class="dot"></span> Ofertas de cantidad</div>
+        <div class="nav-item" onclick="goTo('sec-equil',this)"><span class="dot"></span> Punto de equilibrio</div>
+        <div class="nav-item" onclick="goTo('sec-sim',this)"><span class="dot"></span> Simulador</div>
+        <div class="nav-item" onclick="goTo('sec-proj',this)"><span class="dot"></span> Proyección y escalado</div>
+        <div class="nav-item" onclick="goTo('sec-compare',this)"><span class="dot"></span> Comparar productos</div>
+      </nav>
+
+      <div class="hist-section">
+        <div class="hist-label">Historial</div>
+        <div id="histList"></div>
+      </div>
+
+      <button class="new-prod-btn" onclick="openModal()">+ Nuevo producto</button>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main" id="mainContent">
+      <div class="hero">
+        <input class="hero-name-input" id="prodName" placeholder="Nombre del producto" oninput="saveProd()">
+        <div class="hero-kpis">
+          <div class="kpi" id="kpiUtil"><div class="kpi-label">Utilidad por unidad</div><div class="kpi-value" id="kpiUtilVal">—</div><div class="kpi-sub">precio − costos</div></div>
+          <div class="kpi" id="kpiPct"><div class="kpi-label">% Margen</div><div class="kpi-value" id="kpiPctVal">—</div><div class="kpi-sub">sobre precio de venta</div></div>
+          <div class="kpi accent" id="kpiSug"><div class="kpi-label">Precio sugerido</div><div class="kpi-value" id="kpiSugVal">—</div><div class="kpi-sub">para alcanzar objetivo</div></div>
+          <div class="kpi" id="kpiBe"><div class="kpi-label">CPA Breakeven</div><div class="kpi-value" id="kpiBeVal">—</div><div class="kpi-sub">máximo sin perder</div></div>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- 1. COSTOS -->
+        <div class="section" id="sec-inputs">
+          <div class="section-header">
+            <span class="section-icon">⚙️</span>
+            <span class="section-title">Costos y parámetros</span>
+          </div>
+          <div class="input-block">
+            <div class="input-block-title">Costos del producto</div>
+            <div class="input-block-body">
+              <div class="input-row cols-3">
+                <div class="field"><div class="field-label">Precio proveedor</div><div class="field-wrap has-pfx"><span class="pfx">$</span><input type="number" id="f7" value="40000" oninput="calc()"></div></div>
+                <div class="field"><div class="field-label">Flete base</div><div class="field-wrap has-pfx"><span class="pfx">$</span><input type="number" id="f8" value="19600" oninput="calc()"></div></div>
+                <div class="field"><div class="field-label">CPA 2 — Meta / Histórico</div><div class="field-wrap has-pfx"><span class="pfx">$</span><input type="number" id="f13" value="28000" oninput="calc()"></div></div>
+                <div class="field"><div class="field-label">Costos administrativos</div><div class="field-wrap has-pfx"><span class="pfx">$</span><input type="number" id="f10" value="0" oninput="calc()"></div></div>
+                <div class="field"><div class="field-label">Fulfillment / Bodega</div><div class="field-wrap has-pfx"><span class="pfx">$</span><input type="number" id="f11" value="0" oninput="calc()"></div></div>
+                <div class="field">
+                  <div class="field-label">Precio venta manual</div>
+                  <div class="field-wrap has-pfx"><span class="pfx">$</span><input type="number" id="f19" value="129990" oninput="calc()"></div>
+                  <div class="field-hint" id="precioHint">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="input-block">
+            <div class="input-block-title">Parámetros operativos — mueve el slider o escribe el número</div>
+            <div class="input-block-body">
+              <div class="input-row cols-5">
+                <div class="slider-field"><div class="slider-top"><div class="slider-label">Utilidad objetivo</div><div class="slider-val-wrap"><input class="slider-val-input" id="b4v" type="number" value="20" min="0" max="60" oninput="fromInput('b4')"><span class="slider-unit">%</span></div></div><input type="range" id="b4" min="0" max="60" value="20" oninput="fromSlider('b4');calc()"></div>
+                <div class="slider-field"><div class="slider-top"><div class="slider-label">Efectividad</div><div class="slider-val-wrap"><input class="slider-val-input" id="c4v" type="number" value="80" min="1" max="100" oninput="fromInput('c4')"><span class="slider-unit">%</span></div></div><input type="range" id="c4" min="1" max="100" value="80" oninput="fromSlider('c4');calc()"></div>
+                <div class="slider-field"><div class="slider-top"><div class="slider-label">% CPA</div><div class="slider-val-wrap"><input class="slider-val-input" id="d4v" type="number" value="20" min="0" max="50" oninput="fromInput('d4')"><span class="slider-unit">%</span></div></div><input type="range" id="d4" min="0" max="50" value="20" oninput="fromSlider('d4');calc()"></div>
+                <div class="slider-field"><div class="slider-top"><div class="slider-label">% Cancelados</div><div class="slider-val-wrap"><input class="slider-val-input" id="e4v" type="number" value="10" min="0" max="70" oninput="fromInput('e4')"><span class="slider-unit">%</span></div></div><input type="range" id="e4" min="0" max="70" value="10" oninput="fromSlider('e4');calc()"></div>
+                <div class="slider-field"><div class="slider-top"><div class="slider-label">Comisión</div><div class="slider-val-wrap"><input class="slider-val-input" id="f4v" type="number" value="0" min="0" max="30" oninput="fromInput('f4')"><span class="slider-unit">%</span></div></div><input type="range" id="f4" min="0" max="30" value="0" oninput="fromSlider('f4');calc()"></div>
+              </div>
+            </div>
+          </div>
+          <div id="alertBar"></div>
+          <div class="result-strip s4" id="r-detail"></div>
+          <div class="field">
+            <div class="field-label" style="color:var(--txt3);">📝 Notas del producto</div>
+            <div class="field-wrap"><textarea id="prodNotes" rows="2" placeholder="Proveedor, enlace, observaciones..." oninput="saveProd()"></textarea></div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 2. BUNDLES -->
+        <div class="section" id="sec-bundles">
+          <div class="section-header"><span class="section-icon">📦</span><span class="section-title">Ofertas de cantidad</span><span class="section-sub">CPA y flete: una sola vez por bundle</span></div>
+          <div class="bundle-grid" id="bundleGrid"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 3. EQUILIBRIO -->
+        <div class="section" id="sec-equil">
+          <div class="section-header"><span class="section-icon">⚖️</span><span class="section-title">Punto de equilibrio y ROAS</span></div>
+          <div class="result-strip s4" id="r-equil"></div>
+          <div class="table-wrap"><table class="eq-table"><thead><tr><th>ROAS</th><th>Costo × Venta</th><th>Utilidad × Und</th><th>% Pauta</th><th>Estado</th></tr></thead><tbody id="eqBody"></tbody></table></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 4. SIMULADOR -->
+        <div class="section" id="sec-sim">
+          <div class="section-header"><span class="section-icon">🎮</span><span class="section-title">Simulador</span><span class="section-sub">Ingresa entregados → todo lo demás se calcula</span></div>
+          <div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;">
+            <div class="field" style="min-width:160px;">
+              <div class="field-label" style="color:var(--or);">⭐ Pedidos entregados</div>
+              <div class="field-wrap"><input type="number" id="q5" value="1080" style="border-color:var(--or-line);background:var(--or-dim);color:var(--or);font-size:20px;padding:13px 14px;" oninput="calc()"></div>
+            </div>
+            <div class="sim-flow" id="simFlow" style="flex:1;min-width:280px;"></div>
+          </div>
+          <div class="result-strip s9" id="r-sim"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 5. PROYECCIÓN + ESCALADO -->
+        <div class="section" id="sec-proj">
+          <div class="section-header"><span class="section-icon">📈</span><span class="section-title">Proyección y escalado</span></div>
+          <div class="table-wrap"><table class="proj-table"><thead><tr><th>Escenario</th><th>Entregados</th><th>Pedidos</th><th>Ingresos</th><th>Pauta</th><th>Ganancia</th><th>% Util</th></tr></thead><tbody id="projBody"></tbody></table></div>
+          <div class="input-block">
+            <div class="input-block-title">Simulador de escalado</div>
+            <div class="input-block-body" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="tab-row">
+                <button class="tab-btn active" id="tabPre" onclick="setEscTab('pre')">💸 Presupuesto de pauta</button>
+                <button class="tab-btn" id="tabMeta" onclick="setEscTab('meta')">🎯 Meta de ventas</button>
+              </div>
+              <div id="escPreDiv"><div class="field" style="max-width:280px;"><div class="field-label">Presupuesto mensual en pauta</div><div class="field-wrap has-pfx"><span class="pfx">$</span><input type="number" id="escPres" value="5000000" oninput="calcEsc()"></div></div></div>
+              <div id="escMetaDiv" style="display:none;"><div class="field" style="max-width:280px;"><div class="field-label">Meta de entregados por mes</div><div class="field-wrap has-sfx"><input type="number" id="escMeta" value="500" oninput="calcEsc()"><span class="sfx">und</span></div></div></div>
+              <div class="result-strip s4" id="r-esc"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 6. COMPARAR -->
+        <div class="section" id="sec-compare">
+          <div class="section-header"><span class="section-icon">🔀</span><span class="section-title">Comparar productos</span></div>
+          <div class="input-row cols-2" style="max-width:480px;">
+            <div class="field"><div class="field-label">Producto A</div><div class="field-wrap"><select id="cmpA" onchange="renderCompare()" style="width:100%;background:var(--srf2);border:1.5px solid var(--line);border-radius:10px;color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;padding:10px 13px;outline:none;cursor:pointer;"></select></div></div>
+            <div class="field"><div class="field-label">Producto B</div><div class="field-wrap"><select id="cmpB" onchange="renderCompare()" style="width:100%;background:var(--srf2);border:1.5px solid var(--line);border-radius:10px;color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;padding:10px 13px;outline:none;cursor:pointer;"></select></div></div>
+          </div>
+          <div id="cmpResult"></div>
+        </div>
+
+        <div style="height:100px;"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Float buttons (desktop) -->
+  <div class="float-btns">
+    <button class="float-btn" onclick="toggleTheme()" id="themeBtn">🌙 Tema</button>
+    <button class="float-btn" onclick="exportFile()">⬇ Exportar</button>
+  </div>
+</div>
+
+<!-- MODAL nuevo producto -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title">Nuevo producto</div>
+    <div class="field"><div class="field-label" style="font-size:13px;">Nombre del producto</div><div class="field-wrap"><input type="text" id="newName" placeholder="Ej: SafeCarry Pro..." onkeydown="if(event.key==='Enter')createProd()"></div></div>
+    <div class="modal-footer"><button class="btn-cancel" onclick="closeModal()">Cancelar</button><button class="btn-confirm" onclick="createProd()">Crear</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="index.js"></script>
+</body>
+</html>
